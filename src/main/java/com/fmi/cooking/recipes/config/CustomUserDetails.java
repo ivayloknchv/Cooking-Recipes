@@ -1,6 +1,7 @@
 package com.fmi.cooking.recipes.config;
 
 import com.fmi.cooking.recipes.entity.User;
+import com.fmi.cooking.recipes.util.Constants;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,7 +18,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singleton(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
+        return Collections.singleton(new SimpleGrantedAuthority(Constants.ROLE_PREFIX + user.getRole()));
     }
 
     @Override

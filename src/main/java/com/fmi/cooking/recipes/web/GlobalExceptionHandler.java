@@ -6,6 +6,7 @@ import com.fmi.cooking.recipes.exception.EntityNotFoundException;
 import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,6 +41,12 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public @ResponseBody ErrorResponse handleException(DuplicateEntityException exception, HttpServletRequest request) {
         return new ErrorResponse(HttpStatus.CONFLICT.value(), exception.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(value = {BadCredentialsException.class})
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public @ResponseBody ErrorResponse handleException(BadCredentialsException exception, HttpServletRequest request) {
+        return new ErrorResponse(HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), request.getRequestURI());
     }
 
     @ExceptionHandler(value = {Exception.class})

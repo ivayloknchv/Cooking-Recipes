@@ -33,6 +33,8 @@ public class Constants {
     public static final String ADMIN_DISPLAY_NAME = "Admin";
     public static final String ADMIN_USERNAME = "admin";
 
+    public static final String ROLE_PREFIX = "ROLE_";
+
     private Constants() {
     }
 }
