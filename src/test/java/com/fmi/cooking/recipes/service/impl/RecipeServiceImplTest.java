@@ -16,6 +16,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +39,15 @@ class RecipeServiceImplTest {
 
     @Mock
     private AuthUtil authUtilMock;
+
+    @Mock
+    private Pageable pageableMock;
+
+    @Mock
+    private Page<Recipe> recipePageMock;
+
+    @Mock
+    private Page<RecipeResponse> recipeResponsePageMock;
 
     @InjectMocks
     private RecipeServiceImpl recipeService;
@@ -68,14 +79,13 @@ class RecipeServiceImplTest {
     }
 
     @Test
-    void testGetAllRecipes() {
-        when(recipeRepositoryMock.findAll()).thenReturn(List.of(recipeStub));
-        when(recipeMapperMock.toDTO(any(Recipe.class))).thenReturn(recipeResponseStub);
+    void testGetRecipes() {
+        when(recipeRepositoryMock.findAll(pageableMock)).thenReturn(recipePageMock);
+        when(recipePageMock.<RecipeResponse>map(any())).thenReturn(recipeResponsePageMock);
 
-        List<RecipeResponse> recipeResponseList = recipeService.getAllRecipes();
+        Page<RecipeResponse> recipeResponsePage = recipeService.getRecipes(pageableMock);
 
-        assertNotNull(recipeResponseList, "Returned list should not be null");
-        assertEquals(1, recipeResponseList.size(), "Only one recipe should be in the list.");
+        assertNotNull(recipeResponsePage, "Returned page response should not be null");
     }
 
     @Test

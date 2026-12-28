@@ -19,9 +19,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +41,15 @@ class UserServiceImplTest {
 
     @Mock
     private AuthUtil authUtilMock;
+
+    @Mock
+    private Pageable pageableMock;
+
+    @Mock
+    private Page<User> userPageMock;
+
+    @Mock
+    private Page<UserResponse> userResponsePageMock;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -74,14 +84,13 @@ class UserServiceImplTest {
     }
 
     @Test
-    void testGetAllUsers() {
-        when(userRepositoryMock.findAll()).thenReturn(List.of(userStub));
-        when(userMapperMock.toDTO(any(User.class))).thenReturn(userResponseStub);
+    void testGetUsers() {
+        when(userRepositoryMock.findAll(pageableMock)).thenReturn(userPageMock);
+        when(userPageMock.<UserResponse>map(any())).thenReturn(userResponsePageMock);
 
-        List<UserResponse> userResponseList = userService.getAllUsers();
+        Page<UserResponse> userResponsePage = userService.getUsers(pageableMock);
 
-        assertNotNull(userResponseList, "Returned list should not be null");
-        assertEquals(1, userResponseList.size(), "Only one user should be in the list.");
+        assertNotNull(userResponsePage, "Returned page response should not be null");
     }
 
     @Test

@@ -2,11 +2,11 @@ package com.fmi.cooking.recipes.service;
 
 import com.fmi.cooking.recipes.dto.UserRequest;
 import com.fmi.cooking.recipes.dto.UserResponse;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UserService {
-    List<UserResponse> getAllUsers();
+    Page<UserResponse> getUsers(Pageable pageable);
 
     UserResponse getUserById(Long id);
 

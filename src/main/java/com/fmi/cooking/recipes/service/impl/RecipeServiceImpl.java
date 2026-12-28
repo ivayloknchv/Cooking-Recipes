@@ -12,9 +12,9 @@ import com.fmi.cooking.recipes.service.RecipeService;
 import com.fmi.cooking.recipes.util.AuthUtil;
 import com.fmi.cooking.recipes.util.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class RecipeServiceImpl implements RecipeService {
@@ -33,8 +33,8 @@ public class RecipeServiceImpl implements RecipeService {
     }
 
     @Override
-    public List<RecipeResponse> getAllRecipes() {
-        return recipeRepository.findAll().stream().map(recipeMapper::toDTO).toList();
+    public Page<RecipeResponse> getRecipes(Pageable pageable) {
+        return recipeRepository.findAll(pageable).map(recipeMapper::toDTO);
     }
 
     @Override

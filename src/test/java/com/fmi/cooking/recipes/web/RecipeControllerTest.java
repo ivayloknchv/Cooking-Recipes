@@ -1,21 +1,24 @@
 package com.fmi.cooking.recipes.web;
 
+import com.fmi.cooking.recipes.dto.PaginatedResponse;
 import com.fmi.cooking.recipes.dto.RecipeRequest;
 import com.fmi.cooking.recipes.dto.RecipeResponse;
 import com.fmi.cooking.recipes.service.RecipeService;
+import com.fmi.cooking.recipes.util.PaginationUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponents;
 
 import java.net.URI;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,7 +32,19 @@ class RecipeControllerTest {
     private RecipeService recipeServiceMock;
 
     @Mock
+    private PaginationUtil paginationUtilMock;
+
+    @Mock
+    private Page<RecipeResponse> pageRecipeResponseMock;
+
+    @Mock
     private RecipeResponse recipeResponseMock;
+
+    @Mock
+    private Pageable pageableMock;
+
+    @Mock
+    private PaginatedResponse<RecipeResponse> paginatedRecipeResponseMock;
 
     @Mock
     private RecipeRequest recipeRequestMock;
@@ -44,13 +59,14 @@ class RecipeControllerTest {
     private RecipeController recipeController;
 
     @Test
-    void testGetAllRecipes() {
-        when(recipeServiceMock.getAllRecipes()).thenReturn(List.of(recipeResponseMock));
+    void testGetRecipes() {
+        when(recipeServiceMock.getRecipes(any(Pageable.class))).thenReturn(pageRecipeResponseMock);
+        when(paginationUtilMock.buildPaginatedResponse(pageRecipeResponseMock)).thenReturn(paginatedRecipeResponseMock);
+        ResponseEntity<PaginatedResponse<RecipeResponse>> paginatedResponseEntity = recipeController.getRecipes(pageableMock);
 
-        ResponseEntity<List<RecipeResponse>> recipeListResponseEntity = recipeController.getAllRecipes();
-
-        verify(recipeServiceMock, times(1)).getAllRecipes();
-        assertEquals(HttpStatus.OK, recipeListResponseEntity.getStatusCode(), "Status code should be 200.");
+        verify(paginationUtilMock, times(1)).buildPaginatedResponse(pageRecipeResponseMock);
+        verify(recipeServiceMock, times(1)).getRecipes(pageableMock);
+        assertEquals(HttpStatus.OK, paginatedResponseEntity.getStatusCode(), "Status code should be 200.");
     }
 
     @Test

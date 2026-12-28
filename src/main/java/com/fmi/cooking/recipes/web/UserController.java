@@ -1,16 +1,18 @@
 package com.fmi.cooking.recipes.web;
 
+import com.fmi.cooking.recipes.dto.PaginatedResponse;
 import com.fmi.cooking.recipes.dto.UserRequest;
 import com.fmi.cooking.recipes.dto.UserResponse;
 import com.fmi.cooking.recipes.service.UserService;
+import com.fmi.cooking.recipes.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -18,14 +20,17 @@ public class UserController {
 
     private final UserService userService;
 
+    private final PaginationUtil paginationUtil;
+
     @Autowired
-    public UserController(UserService userService) {
+    public UserController(UserService userService, PaginationUtil paginationUtil) {
         this.userService = userService;
+        this.paginationUtil = paginationUtil;
     }
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<PaginatedResponse<UserResponse>> getUsers(@PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok(paginationUtil.buildPaginatedResponse(userService.getUsers(pageable)));
     }
 
     @GetMapping("/{id}")
@@ -36,10 +41,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest userRequest) {
         UserResponse userResponse = userService.createUser(userRequest);
-        return ResponseEntity.created(
-                        ServletUriComponentsBuilder.fromCurrentRequest().pathSegment("{id}")
-                                .buildAndExpand(userResponse.id()).toUri())
-                .body(userResponse);
+        return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest().pathSegment("{id}").buildAndExpand(userResponse.id()).toUri()).body(userResponse);
     }
 
     @PutMapping("/{id}")

@@ -1,21 +1,24 @@
 package com.fmi.cooking.recipes.web;
 
+import com.fmi.cooking.recipes.dto.PaginatedResponse;
 import com.fmi.cooking.recipes.dto.UserRequest;
 import com.fmi.cooking.recipes.dto.UserResponse;
 import com.fmi.cooking.recipes.service.UserService;
+import com.fmi.cooking.recipes.util.PaginationUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponents;
 
 import java.net.URI;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
@@ -28,7 +31,19 @@ class UserControllerTest {
     private UserService userServiceMock;
 
     @Mock
+    private PaginationUtil paginationUtilMock;
+
+    @Mock
+    private Page<UserResponse> pageUserResponseMock;
+
+    @Mock
     private UserResponse userResponseMock;
+
+    @Mock
+    private Pageable pageableMock;
+
+    @Mock
+    private PaginatedResponse<UserResponse> paginatedUserResponseMock;
 
     @Mock
     private UserRequest userRequestMock;
@@ -43,12 +58,14 @@ class UserControllerTest {
     private UserController userController;
 
     @Test
-    void testGetAllUsers() {
-        when(userServiceMock.getAllUsers()).thenReturn(List.of(userResponseMock));
+    void testGetUsers() {
+        when(userServiceMock.getUsers(pageableMock)).thenReturn(pageUserResponseMock);
+        when(paginationUtilMock.buildPaginatedResponse(pageUserResponseMock)).thenReturn(paginatedUserResponseMock);
 
-        ResponseEntity<List<UserResponse>> userListResponseEntity = userController.getAllUsers();
+        ResponseEntity<PaginatedResponse<UserResponse>> userListResponseEntity = userController.getUsers(pageableMock);
 
-        verify(userServiceMock, times(1)).getAllUsers();
+        verify(paginationUtilMock, times(1)).buildPaginatedResponse(pageUserResponseMock);
+        verify(userServiceMock, times(1)).getUsers(pageableMock);
         assertEquals(HttpStatus.OK, userListResponseEntity.getStatusCode(), "Status code should be 200.");
     }
 

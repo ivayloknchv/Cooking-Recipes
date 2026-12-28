@@ -3,6 +3,7 @@ package com.fmi.cooking.recipes.config.jwt;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,9 @@ import java.util.function.Function;
 @Slf4j
 @Component
 public class JwtUtil {
-    public static final long JWT_TOKEN_VALIDITY_MILLISECONDS = 60L * 60L * 1000L;
+
+    @Value("${jwt.token.validity.duration-ms}")
+    public long jwtTokenValidityDuration;
 
     private final SecretKey key = Jwts.SIG.HS512.key().build();
 
@@ -51,7 +54,7 @@ public class JwtUtil {
                 .claims(claims)
                 .subject(subject)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY_MILLISECONDS))
+                .expiration(new Date(System.currentTimeMillis() + jwtTokenValidityDuration))
                 .signWith(key)
                 .compact();
     }
