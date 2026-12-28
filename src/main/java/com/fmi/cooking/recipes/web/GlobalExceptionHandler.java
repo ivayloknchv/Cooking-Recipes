@@ -26,9 +26,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(value = {InvalidEntityActionException.class})
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     public @ResponseBody ErrorResponse handleException(InvalidEntityActionException exception, HttpServletRequest request) {
-        return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), exception.getMessage(), request.getRequestURI());
+        return new ErrorResponse(HttpStatus.FORBIDDEN.value(), exception.getMessage(), request.getRequestURI());
     }
 
     @ExceptionHandler(value = {EntityNotFoundException.class})
