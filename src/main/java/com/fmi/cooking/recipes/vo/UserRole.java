@@ -1,6 +1,6 @@
 package com.fmi.cooking.recipes.vo;
 
 public enum UserRole {
-    ADMIN,
-    USER
+  ADMIN,
+  USER
 }

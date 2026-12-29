@@ -1,33 +1,34 @@
 package com.fmi.cooking.recipes.config;
 
-import com.fmi.cooking.recipes.entity.User;
-import com.fmi.cooking.recipes.util.Constants;
+import java.util.Collection;
+import java.util.Collections;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.Collections;
+import com.fmi.cooking.recipes.entity.User;
+import com.fmi.cooking.recipes.util.Constants;
 
 public class CustomUserDetails implements UserDetails {
-    private final transient User user;
+  private final transient User user;
 
-    public CustomUserDetails(User user) {
-        this.user = user;
-    }
+  public CustomUserDetails(User user) {
+    this.user = user;
+  }
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singleton(new SimpleGrantedAuthority(Constants.ROLE_PREFIX + user.getRole()));
-    }
+  @Override
+  public Collection<? extends GrantedAuthority> getAuthorities() {
+    return Collections.singleton(new SimpleGrantedAuthority(Constants.ROLE_PREFIX + user.getRole()));
+  }
 
-    @Override
-    public String getPassword() {
-        return user.getPassword();
-    }
+  @Override
+  public String getPassword() {
+    return user.getPassword();
+  }
 
-    @Override
-    public String getUsername() {
-        return user.getUsername();
-    }
+  @Override
+  public String getUsername() {
+    return user.getUsername();
+  }
 }
