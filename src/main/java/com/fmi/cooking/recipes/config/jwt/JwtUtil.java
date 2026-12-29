@@ -18,7 +18,7 @@ import java.util.function.Function;
 public class JwtUtil {
 
     @Value("${jwt.token.validity.duration-ms}")
-    public long jwtTokenValidityDuration;
+    private long jwtTokenValidityDuration;
 
     private final SecretKey key = Jwts.SIG.HS512.key().build();
 
