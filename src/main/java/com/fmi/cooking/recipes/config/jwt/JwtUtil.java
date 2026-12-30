@@ -13,15 +13,26 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class JwtUtil {
+  private SecretKey key;
 
-  private final SecretKey key = Jwts.SIG.HS512.key().build();
+  @Value("${jwt.token.secret.key}")
+  private String secretKey;
+
   @Value("${jwt.token.validity.duration-ms}")
   private long jwtTokenValidityDuration;
+
+  @PostConstruct
+  private void init() {
+    this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
+  }
 
   public String getUsernameFromToken(String token) {
     return getClaimFromToken(token, Claims::getSubject);
