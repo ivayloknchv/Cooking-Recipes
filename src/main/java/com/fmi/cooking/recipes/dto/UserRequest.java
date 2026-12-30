@@ -16,5 +16,5 @@ public record UserRequest(
     @NotNull(message = "Role cannot be null.") UserRole role,
     @Pattern(regexp = "^(data:([\\w+.-]+/[\\w+.-]+)?(;charset=[\\w-]+)?(;base64)?,[\\w!$&'()*+,;=\\-.~:@/?%\\s]+|https?://[^\\s/$.?#].\\S*)$", flags = Pattern.Flag.CASE_INSENSITIVE, message = "Profile picture URL is not in valid format.") String profilePictureURL,
     @Size(max = 512, message = "Description cannot be longer than 512 symbols.") String description,
-    @NotNull UserValidity validity) {
+    UserValidity validity) {
 }

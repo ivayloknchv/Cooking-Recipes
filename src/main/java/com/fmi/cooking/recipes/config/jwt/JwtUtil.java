@@ -1,11 +1,10 @@
 package com.fmi.cooking.recipes.config.jwt;
 
+import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
-
-import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,26 +12,19 @@ import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class JwtUtil {
-  private SecretKey key;
-
   @Value("${jwt.token.secret.key}")
   private String secretKey;
 
   @Value("${jwt.token.validity.duration-ms}")
   private long jwtTokenValidityDuration;
-
-  @PostConstruct
-  private void init() {
-    this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
-  }
 
   public String getUsernameFromToken(String token) {
     return getClaimFromToken(token, Claims::getSubject);
@@ -48,7 +40,12 @@ public class JwtUtil {
   }
 
   private Claims getAllClaimsFromToken(String token) {
-    return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+    return Jwts
+        .parserBuilder()
+        .setSigningKey(getSignInKey())
+        .build()
+        .parseClaimsJws(token)
+        .getBody();
   }
 
   private Boolean isTokenExpired(String token) {
@@ -62,17 +59,23 @@ public class JwtUtil {
   }
 
   private String doGenerateToken(Map<String, Object> claims, String subject) {
-    return Jwts.builder()
-        .claims(claims)
-        .subject(subject)
-        .issuedAt(new Date(System.currentTimeMillis()))
-        .expiration(new Date(System.currentTimeMillis() + jwtTokenValidityDuration))
-        .signWith(key)
+    return Jwts
+        .builder()
+        .setClaims(claims)
+        .setSubject(subject)
+        .setIssuedAt(new Date(System.currentTimeMillis()))
+        .setExpiration(new Date(System.currentTimeMillis() + jwtTokenValidityDuration))
+        .signWith(getSignInKey(), SignatureAlgorithm.HS256)
         .compact();
   }
 
   public Boolean validateToken(String token, UserDetails userDetails) {
     final String username = getUsernameFromToken(token);
     return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+  }
+
+  private Key getSignInKey() {
+    byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+    return Keys.hmacShaKeyFor(keyBytes);
   }
 }
