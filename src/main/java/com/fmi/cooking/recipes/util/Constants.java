@@ -28,7 +28,7 @@ public class Constants {
   public static final int BEARER_TOKEN_BEGIN_INDEX = 7;
   public static final String UNABLE_TO_GET_JWT_TOKEN = "Unable to get JWT token.";
   public static final String EXPIRED_JWT_TOKEN = "JWT token has expired.";
-  public static final String WRONG_JWT_PREFIX = "JWT token does not begin with 'Bearer ' prefix.";
+  public static final String WRONG_AUTHENTICATION_TYPE = "Authentication type must be 'Bearer '.";
 
   public static final String ADMIN_DISPLAY_NAME = "Admin";
   public static final String ADMIN_USERNAME = "admin";

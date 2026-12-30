@@ -1,8 +1,8 @@
 package com.fmi.cooking.recipes.config.jwt;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -22,6 +22,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import com.fmi.cooking.recipes.dao.UserRepository;
 import com.fmi.cooking.recipes.entity.User;
@@ -58,27 +59,39 @@ class JwtRequestFilterTest {
   @Mock
   private SecurityContext securityContextMock;
 
+  @Mock
+  private HandlerExceptionResolver handlerExceptionResolverMock;
+
   @InjectMocks
   private JwtRequestFilter jwtRequestFilter;
 
   @Test
   void testDoFilterInternal_wrongAuthenticationHeaderPrefix() {
     when(httpServletRequestMock.getHeader(anyString())).thenReturn("Basic ......");
-    assertThrows(BadCredentialsException.class, () -> jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock), "Should throw an exception when the authentication header doesn't contain bearer token.");
+
+    jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
+
+    verify(handlerExceptionResolverMock, times(1)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(BadCredentialsException.class));
   }
 
   @Test
   void testDoFilterInternal_cannotGetUsernameFromJwtToken() {
     when(httpServletRequestMock.getHeader(anyString())).thenReturn("Bearer ......");
     when(jwtUtilMock.getUsernameFromToken(anyString())).thenThrow(new IllegalArgumentException());
-    assertThrows(BadCredentialsException.class, () -> jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock), "Should throw an exception the username cannot be retrieved from the Jwt token.");
+
+    jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
+
+    verify(handlerExceptionResolverMock, times(1)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(BadCredentialsException.class));
   }
 
   @Test
   void testDoFilterInternal_expiredJwtToken() {
     when(httpServletRequestMock.getHeader(anyString())).thenReturn("Bearer ......");
     when(jwtUtilMock.getUsernameFromToken(anyString())).thenThrow(new ExpiredJwtException(new DefaultHeader(Collections.emptyMap()), new DefaultClaims(Collections.emptyMap()), "err"));
-    assertThrows(BadCredentialsException.class, () -> jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock), "Should throw an exception the Jwt token is expired.");
+
+    jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
+
+    verify(handlerExceptionResolverMock, times(1)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(BadCredentialsException.class));
   }
 
   @Test
@@ -86,7 +99,10 @@ class JwtRequestFilterTest {
     when(httpServletRequestMock.getHeader(anyString())).thenReturn("Bearer ......");
     when(jwtUtilMock.getUsernameFromToken(anyString())).thenReturn("username");
     when(userRepositoryMock.findByUsername(anyString())).thenReturn(Optional.empty());
-    assertThrows(EntityNotFoundException.class, () -> jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock), "Should throw an exception when user with the retried from the JWT token username doesn't exists.");
+
+    jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
+
+    verify(handlerExceptionResolverMock, times(1)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(EntityNotFoundException.class));
   }
 
   @Test
@@ -95,7 +111,10 @@ class JwtRequestFilterTest {
     when(jwtUtilMock.getUsernameFromToken(anyString())).thenReturn("username");
     when(userRepositoryMock.findByUsername(anyString())).thenReturn(Optional.of(userMock));
     when(jwtUtilMock.validateToken(anyString(), any(UserDetails.class))).thenReturn(false);
-    assertThrows(BadCredentialsException.class, () -> jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock), "Should throw an exception when the JWT token is invalid.");
+
+    jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
+
+    verify(handlerExceptionResolverMock, times(1)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(BadCredentialsException.class));
   }
 
   @Test
@@ -109,6 +128,7 @@ class JwtRequestFilterTest {
 
       jwtRequestFilter.doFilterInternal(httpServletRequestMock, httpServletResponseMock, filterChainMock);
       verify(filterChainMock, times(1)).doFilter(any(HttpServletRequest.class), any(HttpServletResponse.class));
+      verify(handlerExceptionResolverMock, times(0)).resolveException(any(HttpServletRequest.class), any(HttpServletResponse.class), isNull(), any(Exception.class));
     }
   }
 }

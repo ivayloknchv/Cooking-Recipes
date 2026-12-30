@@ -20,10 +20,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class JwtUtil {
-  @Value("${jwt.token.secret.key}")
+  @Value("${jwt.secret.key}")
   private String secretKey;
 
-  @Value("${jwt.token.validity.duration-ms}")
+  @Value("${jwt.validity.duration-ms}")
   private long jwtTokenValidityDuration;
 
   public String getUsernameFromToken(String token) {
