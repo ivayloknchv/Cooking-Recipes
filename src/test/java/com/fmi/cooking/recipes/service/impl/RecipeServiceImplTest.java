@@ -29,9 +29,7 @@ import com.fmi.cooking.recipes.entity.Recipe;
 import com.fmi.cooking.recipes.entity.User;
 import com.fmi.cooking.recipes.exception.EntityNotFoundException;
 import com.fmi.cooking.recipes.exception.InvalidArgumentException;
-import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import com.fmi.cooking.recipes.mapping.RecipeMapper;
-import com.fmi.cooking.recipes.util.AuthUtil;
 
 @ExtendWith(MockitoExtension.class)
 class RecipeServiceImplTest {
@@ -43,8 +41,6 @@ class RecipeServiceImplTest {
   private RecipeRepository recipeRepositoryMock;
   @Mock
   private RecipeMapper recipeMapperMock;
-  @Mock
-  private AuthUtil authUtilMock;
   @Mock
   private Pageable pageableMock;
   @Mock
@@ -114,15 +110,7 @@ class RecipeServiceImplTest {
   }
 
   @Test
-  void testCreateRecipe_noPermissions() {
-    when(authUtilMock.canCreateRecipes()).thenReturn(false);
-    assertThrows(InvalidEntityActionException.class, () -> recipeService.createRecipe(recipeRequestStub), "Should throw an exception when the user doesn't have permissions to create recipes.");
-
-  }
-
-  @Test
   void testCreateRecipe() {
-    when(authUtilMock.canCreateRecipes()).thenReturn(true);
     when(recipeMapperMock.toEntity(any(RecipeRequest.class))).thenReturn(recipeStub);
     when(recipeRepositoryMock.save(any(Recipe.class))).thenReturn(recipeStub);
     when(recipeMapperMock.toDTO(any(Recipe.class))).thenReturn(recipeResponseStub);
@@ -151,7 +139,6 @@ class RecipeServiceImplTest {
 
   @Test
   void testUpdateRecipe() {
-    when(authUtilMock.canEditRecipes(any(Recipe.class))).thenReturn(true);
     when(recipeRepositoryMock.findById(anyLong())).thenReturn(Optional.of(recipeStub));
     when(recipeMapperMock.updateEntity(any(RecipeRequest.class), any(Recipe.class))).thenReturn(recipeStub);
     when(recipeRepositoryMock.save(any(Recipe.class))).thenReturn(recipeStub);
@@ -164,34 +151,19 @@ class RecipeServiceImplTest {
   }
 
   @Test
-  void testUpdateRecipe_noPermissions() {
-    when(recipeRepositoryMock.findById(anyLong())).thenReturn(Optional.of(recipeStub));
-    when(authUtilMock.canEditRecipes(any(Recipe.class))).thenReturn(false);
-    assertThrows(InvalidEntityActionException.class, () -> recipeService.updateRecipe(1L, recipeRequestStub), "Should throw an exception when the logged user doesn't have permissions to update the recipe.");
-  }
-
-  @Test
   void testDeleteRecipe_nullId() {
     assertThrows(InvalidArgumentException.class, () -> recipeService.deleteRecipe(null), "Should throw an exception when the recipe Id is null.");
   }
 
   @Test
   void testDeleteRecipe_recipeNotFound() {
-    when(recipeRepositoryMock.findById(anyLong())).thenReturn(Optional.empty());
+    when(recipeRepositoryMock.existsById(anyLong())).thenReturn(false);
     assertThrows(EntityNotFoundException.class, () -> recipeService.deleteRecipe(1L), "Should throw an exception when the recipe cannot be found.");
   }
 
   @Test
-  void testDeleteRecipe_noPermissions() {
-    when(recipeRepositoryMock.findById(anyLong())).thenReturn(Optional.of(recipeStub));
-    when(authUtilMock.canEditRecipes(any(Recipe.class))).thenReturn(false);
-    assertThrows(InvalidEntityActionException.class, () -> recipeService.deleteRecipe(1L), "Should throw an exception when the logged user doesn't have permissions to update the recipe.");
-  }
-
-  @Test
   void testDeleteRecipe() {
-    when(recipeRepositoryMock.findById(anyLong())).thenReturn(Optional.of(recipeStub));
-    when(authUtilMock.canEditRecipes(any(Recipe.class))).thenReturn(true);
+    when(recipeRepositoryMock.existsById(anyLong())).thenReturn(true);
 
     recipeService.deleteRecipe(1L);
     verify(recipeRepositoryMock, times(1)).deleteById(anyLong());

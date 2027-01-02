@@ -29,9 +29,7 @@ import com.fmi.cooking.recipes.entity.User;
 import com.fmi.cooking.recipes.exception.DuplicateEntityException;
 import com.fmi.cooking.recipes.exception.EntityNotFoundException;
 import com.fmi.cooking.recipes.exception.InvalidArgumentException;
-import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import com.fmi.cooking.recipes.mapping.UserMapper;
-import com.fmi.cooking.recipes.util.AuthUtil;
 import com.fmi.cooking.recipes.vo.Gender;
 import com.fmi.cooking.recipes.vo.UserRole;
 import com.fmi.cooking.recipes.vo.UserValidity;
@@ -39,7 +37,6 @@ import com.fmi.cooking.recipes.vo.UserValidity;
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
 
-  private static User adminStub;
   private static User userStub;
   private static UserResponse userResponseStub;
   private static UserRequest userRequestStub;
@@ -47,8 +44,6 @@ class UserServiceImplTest {
   private UserRepository userRepositoryMock;
   @Mock
   private UserMapper userMapperMock;
-  @Mock
-  private AuthUtil authUtilMock;
   @Mock
   private Pageable pageableMock;
   @Mock
@@ -60,11 +55,6 @@ class UserServiceImplTest {
 
   @BeforeAll
   static void setUp() {
-    adminStub = User.builder().id(1L).displayName("Admin User").username("admin")
-        .gender(Gender.MALE).role(UserRole.ADMIN).profilePictureURL("https://example/admin.png")
-        .validity(UserValidity.ACTIVE).registeredAt(LocalDateTime.of(2026, 12, 1, 12, 30))
-        .modifiedAt(LocalDateTime.of(2026, 12, 20, 10, 30)).build();
-
     userStub = User.builder().id(2L).displayName("Jane Doe").username("jane_doe")
         .gender(Gender.FEMALE).role(UserRole.USER).profilePictureURL("https://example/janedoe.png")
         .validity(UserValidity.ACTIVE).registeredAt(LocalDateTime.of(2026, 12, 1, 12, 30))
@@ -146,21 +136,13 @@ class UserServiceImplTest {
   }
 
   @Test
-  void testCreateUser_noPermissions() {
-    when(authUtilMock.canCreateUsers()).thenReturn(false);
-    assertThrows(InvalidEntityActionException.class, () -> userService.createUser(userRequestStub), "Should throw an exception when the user has no permissions to create users.");
-  }
-
-  @Test
   void testCreateUser_duplicatedUsername() {
-    when(authUtilMock.canCreateUsers()).thenReturn(true);
     when(userRepositoryMock.existsByUsername(anyString())).thenReturn(true);
     assertThrows(DuplicateEntityException.class, () -> userService.createUser(userRequestStub), "Should throw an exception when the username is duplicated.");
   }
 
   @Test
   void testCreateUser() {
-    when(authUtilMock.canCreateUsers()).thenReturn(true);
     when(userRepositoryMock.existsByUsername(anyString())).thenReturn(false);
     when(userMapperMock.toEntity(any(UserRequest.class))).thenReturn(userStub);
     when(userRepositoryMock.save(any(User.class))).thenReturn(userStub);
@@ -190,7 +172,6 @@ class UserServiceImplTest {
 
   @Test
   void testUpdateUser_duplicatedUsername() {
-    when(authUtilMock.canEditUsers(any(User.class))).thenReturn(true);
     when(userRepositoryMock.existsByUsername(anyString())).thenReturn(true);
     when(userRepositoryMock.findById(anyLong())).thenReturn(Optional.of(userStub));
     assertThrows(DuplicateEntityException.class, () -> userService.updateUser(1L, userRequestStub), "Should throw an exception when trying to edit the username with a taken one.");
@@ -198,7 +179,6 @@ class UserServiceImplTest {
 
   @Test
   void testUpdateUser() {
-    when(authUtilMock.canEditUsers(any(User.class))).thenReturn(true);
     when(userRepositoryMock.findById(anyLong())).thenReturn(Optional.of(userStub));
     when(userRepositoryMock.existsByUsername(anyString())).thenReturn(false);
     when(userMapperMock.updateEntity(any(UserRequest.class), any(User.class))).thenReturn(userStub);
@@ -212,29 +192,20 @@ class UserServiceImplTest {
   }
 
   @Test
-  void testUpdateUser_noPermissions() {
-    when(userRepositoryMock.findById(anyLong())).thenReturn(Optional.of(userStub));
-    when(authUtilMock.canEditUsers(any(User.class))).thenReturn(false);
-    assertThrows(InvalidEntityActionException.class, () -> userService.updateUser(1L, userRequestStub), "Should throw an exception when the logged user doesn't have permissions to update the user.");
-  }
-
-  @Test
   void testDeleteUser_nullId() {
     assertThrows(InvalidArgumentException.class, () -> userService.deleteUser(null), "Should throw an exception when the user Id is null.");
   }
 
   @Test
-  void testDeleteUser_deleteAdmin() {
-    when(userRepositoryMock.findById(anyLong())).thenReturn(Optional.of(adminStub));
-    when(authUtilMock.canDeleteUsers(any(User.class))).thenReturn(false);
+  void testDeleteUser_userNotFound() {
+    when(userRepositoryMock.existsById(anyLong())).thenReturn(false);
 
-    assertThrows(InvalidEntityActionException.class, () -> userService.deleteUser(1L), "Should throw an exception when trying to delete an admin.");
+    assertThrows(EntityNotFoundException.class, () -> userService.deleteUser(1L), "Should throw an exception when the user cannot be found.");
   }
 
   @Test
   void testDeleteUser() {
-    when(userRepositoryMock.findById(anyLong())).thenReturn(Optional.of(userStub));
-    when(authUtilMock.canDeleteUsers(any(User.class))).thenReturn(true);
+    when(userRepositoryMock.existsById(anyLong())).thenReturn(true);
 
     userService.deleteUser(1L);
     verify(userRepositoryMock, times(1)).deleteById(anyLong());

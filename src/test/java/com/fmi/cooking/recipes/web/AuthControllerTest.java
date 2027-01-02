@@ -20,6 +20,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -30,7 +31,6 @@ import com.fmi.cooking.recipes.dto.LoginRequest;
 import com.fmi.cooking.recipes.dto.LoginResponse;
 import com.fmi.cooking.recipes.dto.UserRequest;
 import com.fmi.cooking.recipes.dto.UserResponse;
-import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import com.fmi.cooking.recipes.service.UserService;
 import com.fmi.cooking.recipes.vo.UserRole;
 
@@ -65,7 +65,7 @@ class AuthControllerTest {
   void testRegister_registerAdmin() {
     when(userRequestMock.role()).thenReturn(UserRole.ADMIN);
 
-    assertThrows(InvalidEntityActionException.class, () -> authController.register(userRequestMock), "Should throw an exception when trying to register an admin.");
+    assertThrows(AccessDeniedException.class, () -> authController.register(userRequestMock), "Should throw an exception when trying to register an admin.");
     verify(userServiceMock, times(0)).createUser(any(UserRequest.class));
   }
 

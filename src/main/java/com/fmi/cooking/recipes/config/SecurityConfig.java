@@ -1,10 +1,10 @@
 package com.fmi.cooking.recipes.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -20,9 +20,12 @@ import org.springframework.security.web.firewall.StrictHttpFirewall;
 import com.fmi.cooking.recipes.config.jwt.JwtAuthenticationEntryPoint;
 import com.fmi.cooking.recipes.config.jwt.JwtRequestFilter;
 import com.fmi.cooking.recipes.vo.UserRole;
+import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(securedEnabled = true)
+@RequiredArgsConstructor
 public class SecurityConfig {
 
   private final UserDetailsService userDetailsService;
@@ -30,13 +33,6 @@ public class SecurityConfig {
   private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
   private final JwtRequestFilter jwtRequestFilter;
-
-  @Autowired
-  public SecurityConfig(UserDetailsService userDetailsService, JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint, JwtRequestFilter jwtRequestFilter) {
-    this.userDetailsService = userDetailsService;
-    this.jwtAuthenticationEntryPoint = jwtAuthenticationEntryPoint;
-    this.jwtRequestFilter = jwtRequestFilter;
-  }
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

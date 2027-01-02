@@ -16,13 +16,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fmi.cooking.recipes.dao.UserRepository;
 import com.fmi.cooking.recipes.entity.User;
 import com.fmi.cooking.recipes.exception.EntityNotFoundException;
-import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import com.fmi.cooking.recipes.vo.UserRole;
 import com.fmi.cooking.recipes.vo.UserValidity;
 
@@ -51,7 +51,7 @@ class CustomUserDetailsServiceTest {
   @Test
   void testLoadUserByUsername_deactivationUser() {
     when(userRepository.findByUsername(anyString())).thenReturn(Optional.of(deactivatedUserStub));
-    assertThrows(InvalidEntityActionException.class, () -> userDetailsService.loadUserByUsername("jane-does"), "Should throw an exception when the user is deactivated.");
+    assertThrows(AccessDeniedException.class, () -> userDetailsService.loadUserByUsername("jane-does"), "Should throw an exception when the user is deactivated.");
   }
 
   @Test

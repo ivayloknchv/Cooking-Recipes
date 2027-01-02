@@ -1,6 +1,6 @@
 package com.fmi.cooking.recipes.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -9,19 +9,15 @@ import org.springframework.stereotype.Service;
 import com.fmi.cooking.recipes.dao.UserRepository;
 import com.fmi.cooking.recipes.entity.User;
 import com.fmi.cooking.recipes.exception.EntityNotFoundException;
-import com.fmi.cooking.recipes.exception.InvalidEntityActionException;
 import com.fmi.cooking.recipes.util.Constants;
 import com.fmi.cooking.recipes.vo.UserValidity;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class CustomUserDetailsService implements UserDetailsService {
 
   private final UserRepository userRepository;
-
-  @Autowired
-  public CustomUserDetailsService(UserRepository userRepository) {
-    this.userRepository = userRepository;
-  }
 
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -30,7 +26,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     );
 
     if (user.getValidity() == UserValidity.DEACTIVATED) {
-      throw new InvalidEntityActionException(String.format(Constants.USER_DEACTIVATED, username));
+      throw new AccessDeniedException(String.format(Constants.USER_DEACTIVATED, username));
     }
 
     return new CustomUserDetails(user);
