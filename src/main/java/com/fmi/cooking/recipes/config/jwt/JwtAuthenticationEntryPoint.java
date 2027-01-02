@@ -2,6 +2,7 @@ package com.fmi.cooking.recipes.config.jwt;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.util.Optional;
 
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
@@ -24,9 +25,13 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Se
 
   @Override
   public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException {
-    ErrorResponse errorResponse = new ErrorResponse(HttpServletResponse.SC_UNAUTHORIZED, Constants.UNAUTHORIZED, (String) request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI));
+    ErrorResponse errorResponse = new ErrorResponse(HttpServletResponse.SC_UNAUTHORIZED, Constants.UNAUTHORIZED, resolveURI(request));
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
     objectMapper.writeValue(response.getOutputStream(), errorResponse);
+  }
+
+  private String resolveURI(HttpServletRequest request) {
+    return Optional.ofNullable((String) request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI)).orElse(request.getRequestURI());
   }
 }
